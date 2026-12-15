@@ -6,7 +6,7 @@ WORKDIR /app
 COPY requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY monolith/ ./
+COPY . ./
 RUN useradd -m appuser && mkdir -p /app/instance && chown -R appuser /app
 USER appuser
 
