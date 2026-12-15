@@ -9,8 +9,9 @@ services:
     name: shifoxona
     runtime: docker
     plan: free
-    dockerfilePath: ./Dockerfile
-    dockerContext: .
+    dockerfilePath: ./monolith/Dockerfile
+    dockerContext: ./monolith
+    rootDir: monolith
     healthCheckPath: /health
     envVars:
       - key: DATABASE_URL
