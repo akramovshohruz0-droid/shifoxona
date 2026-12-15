@@ -9,7 +9,7 @@ services:
     name: shifoxona
     runtime: docker
     plan: free
-    dockerfilePath: ./Dockerfile
+    dockerfilePath: ./monolith/Dockerfile
     dockerContext: ./monolith
     healthCheckPath: /health
     envVars:
