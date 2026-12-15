@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ res.title }}{% endblock %}
+{% block content %}
+<h1>{{ res.title }}</h1>
+<form class="toolbar" method="get">
+  <input name="q" value="{{ q }}" placeholder="Qidirish...">
+  <button>Qidirish</button>
+  {% if q %}<a href="{{ url_for('list_view', res_name=res_name) }}">Tozalash</a>{% endif %}
+  <a class="btn primary" href="{{ url_for('create_view', res_name=res_name) }}">+ Qo'shish</a>
+</form>
+{% if rows %}
+<table>
+  <tr>{% for label, _ in res.cols %}<th>{{ label }}</th>{% endfor %}<th></th></tr>
+  {% for o in rows %}
+  <tr>
+    {% for _, fn in res.cols %}<td>{{ fn(o) }}</td>{% endfor %}
+    <td class="actions">
+      <a href="{{ url_for('edit_view', res_name=res_name, obj_id=o.id) }}">Tahrirlash</a>
+      <form method="post" action="{{ url_for('delete_view', res_name=res_name, obj_id=o.id) }}"
+            onsubmit="return confirm('O\'chirishni tasdiqlaysizmi?')">
+        <button class="danger">O'chirish</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}<p class="muted">Ma'lumot topilmadi.</p>{% endif %}
+{% endblock %}

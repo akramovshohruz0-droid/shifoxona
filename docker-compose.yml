@@ -1,0 +1,55 @@
+# Ishga tushirish:  docker compose up --build
+#  - Monolit + mikroservis:   http://localhost:5000
+#  - Taqqoslash uchun eski monolit (mikroservissiz): docker compose --profile compare up --build  -> http://localhost:5002
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-hospital}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hospital}
+      POSTGRES_DB: ${POSTGRES_DB:-hospital}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hospital}"]
+      interval: 5s
+      retries: 10
+
+  reminder-service:
+    build: ./reminder-service
+    environment:
+      REMINDER_API_KEY: ${REMINDER_API_KEY:-dev-key}
+    ports:
+      - "5001:5001"
+
+  monolith:
+    build: ./monolith
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-dev-secret}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-hospital}:${POSTGRES_PASSWORD:-hospital}@db:5432/${POSTGRES_DB:-hospital}
+      REMINDER_SERVICE_URL: http://reminder-service:5001
+      REMINDER_API_KEY: ${REMINDER_API_KEY:-dev-key}
+      SEED_DEMO: ${SEED_DEMO:-true}
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+      reminder-service:
+        condition: service_started
+
+  monolith-legacy:
+    profiles: ["compare"]
+    build: ./monolith
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-dev-secret}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-hospital}:${POSTGRES_PASSWORD:-hospital}@db:5432/${POSTGRES_DB:-hospital}
+      PORT: "5000"
+    ports:
+      - "5002:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

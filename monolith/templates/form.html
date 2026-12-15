@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ res.singular }}{% endblock %}
+{% block content %}
+<h1>{{ res.singular }}: {{ "tahrirlash" if editing else "yangi qo'shish" }}</h1>
+<form method="post" class="form">
+  {% for f in res.fields %}
+  <label>{{ f.label }}{% if f.required %} *{% endif %}
+    {% if f.kind == 'fk' %}
+      <select name="{{ f.key }}">
+        <option value="">— tanlang —</option>
+        {% for id, text in options[f.key] %}
+        <option value="{{ id }}" {{ 'selected' if values.get(f.key)|string == id|string }}>{{ text }}</option>
+        {% endfor %}
+      </select>
+    {% elif f.kind == 'choice' %}
+      <select name="{{ f.key }}">
+        {% for o in f.options %}<option value="{{ o }}" {{ 'selected' if values.get(f.key) == o }}>{{ o }}</option>{% endfor %}
+      </select>
+    {% else %}
+      <input name="{{ f.key }}" value="{{ values.get(f.key, '') }}"
+        type="{{ {'date':'date','datetime':'datetime-local','tel':'tel'}.get(f.kind,'text') }}">
+    {% endif %}
+  </label>
+  {% endfor %}
+  <div>
+    <button class="btn primary">Saqlash</button>
+    <a href="{{ url_for('list_view', res_name=res_name) }}">Bekor qilish</a>
+  </div>
+</form>
+{% endblock %}

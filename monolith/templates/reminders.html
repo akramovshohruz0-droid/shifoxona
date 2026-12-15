@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Eslatmalar{% endblock %}
+{% block content %}
+<h1>Qabul eslatmalari</h1>
+<p class="info">Rejim: <b>{{ mode }}</b> · Javob vaqti: <b>{{ ms }} ms</b></p>
+<form class="toolbar" method="get">
+  Keyingi <input type="number" name="hours" value="{{ hours }}" min="1" max="720" style="width:80px"> soat ichidagi qabullar
+  <button>Ko'rsatish</button>
+</form>
+{% if appts %}
+<table>
+  <tr><th>Vaqti</th><th>Bemor</th><th>Shifokor</th><th>Muhimlik</th><th>Eslatma matni</th></tr>
+  {% for a in appts %}{% set r = by_id.get(a.id) %}
+  <tr>
+    <td>{{ a.appointment_time.strftime('%d.%m.%Y %H:%M') }}</td>
+    <td>{{ a.patient.full_name }}<br><small>{{ a.patient.phone }}</small></td>
+    <td>{{ a.doctor.full_name }}</td>
+    <td>{% if r %}<span class="badge {{ r.urgency }}">{{ r.urgency }}</span><br><small>{{ r.hours_left }} soat qoldi</small>{% endif %}</td>
+    <td>{{ r.message if r }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}<p class="muted">Ko'rsatilgan davrda qabullar yo'q.</p>{% endif %}
+{% endblock %}

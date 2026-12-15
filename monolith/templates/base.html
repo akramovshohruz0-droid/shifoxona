@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Shifoxona{% endblock %} — Bemorlarni ro'yxatga olish</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <a class="brand" href="{{ url_for('index') }}">🏥 Shifoxona</a>
+  <nav>
+    <a href="{{ url_for('list_view', res_name='patients') }}">Bemorlar</a>
+    <a href="{{ url_for('list_view', res_name='doctors') }}">Shifokorlar</a>
+    <a href="{{ url_for('list_view', res_name='departments') }}">Bo'limlar</a>
+    <a href="{{ url_for('list_view', res_name='appointments') }}">Qabullar</a>
+    <a href="{{ url_for('reminders_view') }}">Eslatmalar</a>
+  </nav>
+</header>
+<main>
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

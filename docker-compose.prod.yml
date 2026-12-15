@@ -1,0 +1,25 @@
+# Serverda ishlatiladi (CI/CD deploy bosqichi). Serverda ~/shifoxona/.env fayli bo'lishi kerak.
+services:
+  db:
+    image: postgres:16-alpine
+    env_file: .env
+    volumes: [pgdata:/var/lib/postgresql/data]
+    restart: unless-stopped
+
+  reminder-service:
+    image: ghcr.io/${OWNER}/shifoxona-reminder-service:latest
+    env_file: .env
+    restart: unless-stopped
+
+  monolith:
+    image: ghcr.io/${OWNER}/shifoxona-monolith:latest
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      REMINDER_SERVICE_URL: http://reminder-service:5001
+    ports: ["80:5000"]
+    depends_on: [db, reminder-service]
+    restart: unless-stopped
+
+volumes:
+  pgdata:

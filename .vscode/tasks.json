@@ -1,0 +1,11 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Testlar: monolit", "type": "shell", "command": "python -m pytest tests -q",
+      "options": { "cwd": "${workspaceFolder}/monolith" }, "problemMatcher": [] },
+    { "label": "Testlar: mikroservis", "type": "shell", "command": "python -m pytest tests -q",
+      "options": { "cwd": "${workspaceFolder}/reminder-service" }, "problemMatcher": [] },
+    { "label": "Docker: ishga tushirish", "type": "shell", "command": "docker compose up --build",
+      "problemMatcher": [] }
+  ]
+}
